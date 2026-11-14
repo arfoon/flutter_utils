@@ -22,6 +22,9 @@ class AppImage extends StatelessWidget {
     this.heroTag,
     this.asset,
     this.onLongPress,
+    this.memCacheWidth,
+    this.memCacheHeight,
+    this.placeholder,
   }) : super(key: key);
   final String? url;
   final String? asset;
@@ -40,6 +43,13 @@ class AppImage extends StatelessWidget {
   final VoidCallback? onLongPress;
   final String? heroTag;
 
+  /// Decoded size in physical pixels. Set it for small images such as avatars,
+  /// so a large photo is not kept in memory at full size.
+  final int? memCacheWidth, memCacheHeight;
+
+  /// Shown while [url] loads, instead of a spinner.
+  final Widget? placeholder;
+
   @override
   Widget build(BuildContext context) {
     Widget child;
@@ -50,11 +60,15 @@ class AppImage extends StatelessWidget {
         fit: fit,
         width: width,
         height: height,
+        cacheWidth: memCacheWidth,
+        cacheHeight: memCacheHeight,
       );
     } else if (path != null) {
       child = Image.file(
         File(path!),
         fit: fit,
+        cacheWidth: memCacheWidth,
+        cacheHeight: memCacheHeight,
         errorBuilder: (context, obj, stock) =>
             emptyWidget ?? _buildEmpty(context),
       );
@@ -62,6 +76,8 @@ class AppImage extends StatelessWidget {
       child = Image.asset(
         asset!.assetPath(context),
         fit: fit,
+        cacheWidth: memCacheWidth,
+        cacheHeight: memCacheHeight,
         errorBuilder: (context, obj, stock) =>
             emptyWidget ?? _buildEmpty(context),
       );
@@ -71,7 +87,10 @@ class AppImage extends StatelessWidget {
         cacheKey: cacheKey,
         fit: fit,
         imageUrl: url ?? 'https://hello.com',
-        placeholder: (context, url) => emptyWidget ?? _buildLoading(),
+        memCacheWidth: memCacheWidth,
+        memCacheHeight: memCacheHeight,
+        placeholder: (context, url) =>
+            placeholder ?? emptyWidget ?? _buildLoading(),
         errorWidget: (context, url, stack) =>
             emptyWidget ?? _buildEmpty(context),
       );
