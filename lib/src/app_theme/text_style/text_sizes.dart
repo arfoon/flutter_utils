@@ -15,12 +15,17 @@ class TextSizes {
   );
 
   static void init(TextSizes? textSizes) {
-    if (textSizes != null) {
-      instance = textSizes.withFontFamily(textSizes.fontFamily);
-    }
+    if (textSizes == null) return;
+    instance = textSizes.withFonts(
+      fontFamily: textSizes.fontFamily,
+      localFontFamily: textSizes.localFontFamily,
+      fontFamilyFallback: textSizes.fontFamilyFallback,
+    );
   }
 
   final String? fontFamily;
+  final String? localFontFamily;
+  final List<String>? fontFamilyFallback;
 
   final TextStyle overline;
   final TextStyle caption;
@@ -35,6 +40,8 @@ class TextSizes {
 
   const TextSizes({
     this.fontFamily,
+    this.localFontFamily,
+    this.fontFamilyFallback,
     required this.overline,
     required this.caption,
     required this.label,
@@ -48,18 +55,43 @@ class TextSizes {
   });
 
   TextSizes withFontFamily(String? fontFamily) {
+    return withFonts(fontFamily: fontFamily);
+  }
+
+  /// Copies every size with [fontFamily] and [fontFamilyFallback].
+  ///
+  /// [localFontFamily] is kept on [TextSizes] and is also included in the
+  /// fallback list by [AppThemeData], so `context.colors.text.body` can draw
+  /// English with [fontFamily] and Pashto or Dari with the local family.
+  TextSizes withFonts({
+    String? fontFamily,
+    String? localFontFamily,
+    List<String>? fontFamilyFallback,
+  }) {
+    final family = fontFamily ?? this.fontFamily;
+    final local = localFontFamily ?? this.localFontFamily;
+    final fallback = fontFamilyFallback ?? this.fontFamilyFallback;
+    TextStyle apply(TextStyle style) {
+      return style.copyWith(
+        fontFamily: family,
+        fontFamilyFallback: fallback,
+      );
+    }
+
     return TextSizes(
-      fontFamily: fontFamily ?? this.fontFamily,
-      overline: overline.copyWith(fontFamily: fontFamily),
-      caption: caption.copyWith(fontFamily: fontFamily),
-      label: label.copyWith(fontFamily: fontFamily),
-      body: body.copyWith(fontFamily: fontFamily),
-      subtitle: subtitle.copyWith(fontFamily: fontFamily),
-      title: title.copyWith(fontFamily: fontFamily),
-      header: header.copyWith(fontFamily: fontFamily),
-      headline: headline.copyWith(fontFamily: fontFamily),
-      display: display.copyWith(fontFamily: fontFamily),
-      head: head.copyWith(fontFamily: fontFamily),
+      fontFamily: family,
+      localFontFamily: local,
+      fontFamilyFallback: fallback,
+      overline: apply(overline),
+      caption: apply(caption),
+      label: apply(label),
+      body: apply(body),
+      subtitle: apply(subtitle),
+      title: apply(title),
+      header: apply(header),
+      headline: apply(headline),
+      display: apply(display),
+      head: apply(head),
     );
   }
 

@@ -31,6 +31,7 @@ class AppText extends StatelessWidget {
       style: style.copyWith(
         fontFamily:
             isEnglish ? context.theme.fontFamily : context.theme.localFont,
+        fontFamilyFallback: context.theme.fontFamilyFallback,
       ),
       overflow: overflow,
       maxLines: maxLines,

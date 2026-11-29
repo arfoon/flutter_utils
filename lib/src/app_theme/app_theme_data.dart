@@ -5,6 +5,7 @@ class AppThemeData {
   final AppColors? darkColors;
   final String fontFamily;
   final String? localFontFamily;
+  final List<String>? fontFamilyFallback;
   final bool isExactSystem;
   final bool isDarkMode;
   final bool useMaterial3;
@@ -17,8 +18,9 @@ class AppThemeData {
   AppThemeData({
     required this.lightColors,
     required this.darkColors,
-    required this.fontFamily,
-    this.localFontFamily,
+    required String fontFamily,
+    String? localFontFamily,
+    List<String>? fontFamilyFallback,
     this.isExactSystem = false,
     this.isDarkMode = false,
     this.useMaterial3 = false,
@@ -26,10 +28,38 @@ class AppThemeData {
     this.buttonRadius,
     this.buttonHeight,
     this.brightness,
-  }) {
-    if (textSizes != null) {
-      TextSizes.init(textSizes);
-    }
+  })  : fontFamily = fontFamily,
+        localFontFamily = localFontFamily,
+        fontFamilyFallback = resolveFontFallback(
+          fontFamily,
+          localFontFamily,
+          fontFamilyFallback,
+        ) {
+    TextSizes.init(
+      (textSizes ?? TextSizes.instance).withFonts(
+        fontFamily: fontFamily,
+        localFontFamily: localFontFamily,
+        fontFamilyFallback: this.fontFamilyFallback,
+      ),
+    );
+  }
+
+  /// English (and any other non-local language) uses [fontFamily]. Pashto and
+  /// Dari use [localFontFamily]. Both are written onto [TextSizes] so
+  /// `context.colors.text.body` already carries the family and the fallback.
+  static List<String>? resolveFontFallback(
+    String fontFamily,
+    String? localFontFamily,
+    List<String>? fontFamilyFallback,
+  ) {
+    final names = <String>[
+      ...?fontFamilyFallback,
+      if (localFontFamily != null && localFontFamily != fontFamily)
+        localFontFamily,
+    ];
+    if (names.isEmpty) return null;
+    final seen = <String>{};
+    return [for (final name in names) if (seen.add(name)) name];
   }
 
   AppThemeData copyWith({
@@ -37,6 +67,7 @@ class AppThemeData {
     AppColors? darkColors,
     String? fontFamily,
     String? localFontFamily,
+    List<String>? fontFamilyFallback,
     bool? isExactSystem,
     bool? isDarkMode,
     bool? useMaterial3,
@@ -50,6 +81,7 @@ class AppThemeData {
       darkColors: darkColors ?? this.darkColors,
       fontFamily: fontFamily ?? this.fontFamily,
       localFontFamily: localFontFamily ?? this.localFontFamily,
+      fontFamilyFallback: fontFamilyFallback ?? this.fontFamilyFallback,
       isExactSystem: isExactSystem ?? this.isExactSystem,
       isDarkMode: isDarkMode ?? this.isDarkMode,
       useMaterial3: useMaterial3 ?? this.useMaterial3,
@@ -111,6 +143,7 @@ class AppThemeData {
       extensions: extensions,
       visualDensity: VisualDensity.comfortable,
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       primarySwatch: colors.swatch ?? Colors.teal,
       primaryColor: colors.primary,
       primaryColorDark: colors.primary.dark,
@@ -271,6 +304,8 @@ class AppThemeData {
       labelMedium: sizes.label.plusSize(i).medium,
       labelSmall: sizes.caption.plusSize(i).medium,
     ).apply(
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       decorationColor: color,
       bodyColor: color,
       displayColor: color,
@@ -332,6 +367,8 @@ class AppThemeData {
         fontWeight: FontWeight.w600,
       ),
     ).apply(
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       decorationColor: color,
       bodyColor: color,
       displayColor: color,
