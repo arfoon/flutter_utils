@@ -14,6 +14,12 @@ class AppThemeData {
   final double? buttonHeight;
 
   final Brightness? brightness;
+  final PageTransitionsTheme? pageTransitionsTheme;
+
+  AppThemeData? _lightResolvedCache;
+  AppThemeData? _darkResolvedCache;
+  ThemeData? _lightThemeCache;
+  ThemeData? _darkThemeCache;
 
   AppThemeData({
     required this.lightColors,
@@ -28,6 +34,7 @@ class AppThemeData {
     this.buttonRadius,
     this.buttonHeight,
     this.brightness,
+    this.pageTransitionsTheme,
   })  : fontFamily = fontFamily,
         localFontFamily = localFontFamily,
         fontFamilyFallback = resolveFontFallback(
@@ -41,6 +48,60 @@ class AppThemeData {
         localFontFamily: localFontFamily,
         fontFamilyFallback: this.fontFamilyFallback,
       ),
+    );
+  }
+
+  AppThemeData._resolved({
+    required this.lightColors,
+    required this.darkColors,
+    required this.fontFamily,
+    required this.localFontFamily,
+    required this.fontFamilyFallback,
+    required this.isExactSystem,
+    required this.isDarkMode,
+    required this.useMaterial3,
+    required this.textSizes,
+    required this.buttonRadius,
+    required this.buttonHeight,
+    required this.brightness,
+    required this.pageTransitionsTheme,
+  });
+
+  /// Returns a cached light or dark variant without reallocating [TextSizes]
+  /// or [AppThemeData] on every widget build.
+  AppThemeData resolvedFor({required bool isDarkMode}) {
+    if (this.isDarkMode == isDarkMode) return this;
+    if (isDarkMode) {
+      return _darkResolvedCache ??= AppThemeData._resolved(
+        lightColors: lightColors,
+        darkColors: darkColors,
+        fontFamily: fontFamily,
+        localFontFamily: localFontFamily,
+        fontFamilyFallback: fontFamilyFallback,
+        isExactSystem: isExactSystem,
+        isDarkMode: true,
+        useMaterial3: useMaterial3,
+        textSizes: textSizes,
+        buttonRadius: buttonRadius,
+        buttonHeight: buttonHeight,
+        brightness: brightness,
+        pageTransitionsTheme: pageTransitionsTheme,
+      );
+    }
+    return _lightResolvedCache ??= AppThemeData._resolved(
+      lightColors: lightColors,
+      darkColors: darkColors,
+      fontFamily: fontFamily,
+      localFontFamily: localFontFamily,
+      fontFamilyFallback: fontFamilyFallback,
+      isExactSystem: isExactSystem,
+      isDarkMode: false,
+      useMaterial3: useMaterial3,
+      textSizes: textSizes,
+      buttonRadius: buttonRadius,
+      buttonHeight: buttonHeight,
+      brightness: brightness,
+      pageTransitionsTheme: pageTransitionsTheme,
     );
   }
 
@@ -75,6 +136,7 @@ class AppThemeData {
     BorderRadius? buttonRadius,
     double? buttonHeight,
     Brightness? brightness,
+    PageTransitionsTheme? pageTransitionsTheme,
   }) {
     return AppThemeData(
       lightColors: lightColors ?? this.lightColors,
@@ -89,6 +151,7 @@ class AppThemeData {
       buttonRadius: buttonRadius ?? this.buttonRadius,
       buttonHeight: buttonHeight ?? this.buttonHeight,
       brightness: brightness ?? this.brightness,
+      pageTransitionsTheme: pageTransitionsTheme ?? this.pageTransitionsTheme,
     );
   }
 
@@ -141,6 +204,7 @@ class AppThemeData {
       brightness: brightness,
       useMaterial3: useM3,
       extensions: extensions,
+      pageTransitionsTheme: pageTransitionsTheme,
       visualDensity: VisualDensity.comfortable,
       fontFamily: fontFamily,
       fontFamilyFallback: fontFamilyFallback,
@@ -274,11 +338,12 @@ class AppThemeData {
   }
 
   ThemeData get light {
-    return themeData(colors: lightColors, light: true);
+    return _lightThemeCache ??= themeData(colors: lightColors, light: true);
   }
 
   ThemeData get dark {
-    return themeData(colors: darkColors ?? lightColors, light: false);
+    return _darkThemeCache ??=
+        themeData(colors: darkColors ?? lightColors, light: false);
   }
 
   ThemeData get material {

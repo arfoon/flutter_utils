@@ -57,18 +57,44 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasDecoration = color != null ||
+        borderRadius != null ||
+        gradient != null ||
+        border != null ||
+        shadowColor != null ||
+        boxShadow != null;
+    final decoration = hasDecoration
+        ? BoxDecoration(
+            color: color,
+            borderRadius: borderRadius,
+            boxShadow: (shadowColor != null || boxShadow != null)
+                ? [
+                    if (shadowColor != null)
+                      BoxShadow(
+                        color: shadowColor!,
+                        blurRadius: shadowBlur ?? 6,
+                      ),
+                    if (boxShadow != null) boxShadow!,
+                  ]
+                : null,
+            gradient: gradient,
+            border: border,
+          )
+        : null;
+    final hasConstraints = minHeight != null ||
+        minWidth != null ||
+        maxHeight != null ||
+        maxWidth != null;
+    final constraints = hasConstraints
+        ? BoxConstraints(
+            minHeight: minHeight ?? 0,
+            minWidth: minWidth ?? 0,
+            maxHeight: maxHeight ?? double.infinity,
+            maxWidth: maxWidth ?? double.infinity,
+          )
+        : null;
+
     Widget card;
-    final decoration = BoxDecoration(
-      color: color,
-      borderRadius: borderRadius,
-      boxShadow: [
-        if (shadowColor != null)
-          BoxShadow(color: shadowColor!, blurRadius: shadowBlur ?? 6),
-        if (boxShadow != null) boxShadow!,
-      ],
-      gradient: gradient,
-      border: border,
-    );
     if (duration != null) {
       card = AnimatedContainer(
         duration: duration!,
@@ -76,30 +102,27 @@ class AppCard extends StatelessWidget {
         height: height,
         padding: padding,
         alignment: alignment,
-        constraints: BoxConstraints(
-          minHeight: minHeight ?? 0,
-          minWidth: minWidth ?? 0,
-          maxHeight: maxHeight ?? double.infinity,
-          maxWidth: maxWidth ?? double.infinity,
-        ),
+        constraints: constraints,
         decoration: onPressed != null ? null : decoration,
         child: child,
       );
-    } else {
+    } else if (width != null ||
+        height != null ||
+        padding != null ||
+        alignment != null ||
+        constraints != null ||
+        (onPressed == null && decoration != null)) {
       card = Container(
         width: width,
         height: height,
         padding: padding,
         alignment: alignment,
-        constraints: BoxConstraints(
-          minHeight: minHeight ?? 0,
-          minWidth: minWidth ?? 0,
-          maxHeight: maxHeight ?? double.infinity,
-          maxWidth: maxWidth ?? double.infinity,
-        ),
+        constraints: constraints,
         decoration: onPressed != null ? null : decoration,
         child: child,
       );
+    } else {
+      card = child ?? const SizedBox.shrink();
     }
 
     if (heroTag != null) {
@@ -110,30 +133,28 @@ class AppCard extends StatelessWidget {
       card = CallbackShortcuts(bindings: bindings!, child: card);
     }
 
-    var primaryColor = Theme.of(context).primaryColor;
-
     if (onPressed != null) {
-      card = Container(
-        decoration: decoration.copyWith(color: color),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            mouseCursor: SystemMouseCursors.click,
-            focusColor: primaryColor.withOpacity(.1),
-            onTap: () {
-              onPressed?.call();
-            },
-            borderRadius: borderRadius,
-            highlightColor: splashColor ?? primaryColor.withOpacity(.05),
-            splashColor: splashColor ?? primaryColor.withOpacity(.05),
-            hoverColor: splashColor ?? primaryColor.withOpacity(.05),
-            overlayColor: MaterialStateProperty.all(
-              splashColor ?? primaryColor.withOpacity(.05),
-            ),
-            child: card,
-          ),
+      final primaryColor = Theme.of(context).primaryColor;
+      final splash = splashColor ?? primaryColor.withOpacity(.05);
+      final ink = Material(
+        color: Colors.transparent,
+        child: InkWell(
+          mouseCursor: SystemMouseCursors.click,
+          focusColor: primaryColor.withOpacity(.1),
+          onTap: () {
+            onPressed?.call();
+          },
+          borderRadius: borderRadius,
+          highlightColor: splash,
+          splashColor: splash,
+          hoverColor: splash,
+          overlayColor: WidgetStateProperty.all(splash),
+          child: card,
         ),
       );
+      card = decoration != null
+          ? DecoratedBox(decoration: decoration, child: ink)
+          : ink;
     }
 
     if (onTap != null || onLongPress != null || onDoubleTap != null) {
@@ -145,14 +166,17 @@ class AppCard extends StatelessWidget {
       );
     }
 
-    if ((onTap != null || onPressed != null || onLongPress != null)) {
+    if (onTap != null || onPressed != null || onLongPress != null) {
       card = MouseRegion(
         cursor: SystemMouseCursors.click,
         child: card,
       );
     }
 
-    final container = Container(margin: margin, child: card);
-    return container;
+    if (margin != null && margin != EdgeInsets.zero) {
+      card = Padding(padding: margin!, child: card);
+    }
+
+    return card;
   }
 }

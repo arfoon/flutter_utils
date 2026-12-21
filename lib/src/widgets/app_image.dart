@@ -52,6 +52,18 @@ class AppImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var cacheW = memCacheWidth;
+    var cacheH = memCacheHeight;
+    if (cacheW == null && cacheH == null) {
+      final w = width;
+      final h = height;
+      if (w != null && w.isFinite && w > 0) {
+        cacheW = (w * MediaQuery.devicePixelRatioOf(context)).round();
+      } else if (h != null && h.isFinite && h > 0) {
+        cacheH = (h * MediaQuery.devicePixelRatioOf(context)).round();
+      }
+    }
+
     Widget child;
 
     if (bytes != null) {
@@ -60,15 +72,15 @@ class AppImage extends StatelessWidget {
         fit: fit,
         width: width,
         height: height,
-        cacheWidth: memCacheWidth,
-        cacheHeight: memCacheHeight,
+        cacheWidth: cacheW,
+        cacheHeight: cacheH,
       );
     } else if (path != null) {
       child = Image.file(
         File(path!),
         fit: fit,
-        cacheWidth: memCacheWidth,
-        cacheHeight: memCacheHeight,
+        cacheWidth: cacheW,
+        cacheHeight: cacheH,
         errorBuilder: (context, obj, stock) =>
             emptyWidget ?? _buildEmpty(context),
       );
@@ -76,8 +88,8 @@ class AppImage extends StatelessWidget {
       child = Image.asset(
         asset!.assetPath(context),
         fit: fit,
-        cacheWidth: memCacheWidth,
-        cacheHeight: memCacheHeight,
+        cacheWidth: cacheW,
+        cacheHeight: cacheH,
         errorBuilder: (context, obj, stock) =>
             emptyWidget ?? _buildEmpty(context),
       );
@@ -87,8 +99,8 @@ class AppImage extends StatelessWidget {
         cacheKey: cacheKey,
         fit: fit,
         imageUrl: url ?? 'https://hello.com',
-        memCacheWidth: memCacheWidth,
-        memCacheHeight: memCacheHeight,
+        memCacheWidth: cacheW,
+        memCacheHeight: cacheH,
         placeholder: (context, url) =>
             placeholder ?? emptyWidget ?? _buildLoading(),
         errorWidget: (context, url, stack) =>
@@ -98,18 +110,20 @@ class AppImage extends StatelessWidget {
       child = _buildEmpty(context);
     }
 
+    final radius = borderRadius;
+    final clipped = (radius != null && radius != BorderRadius.zero)
+        ? ClipRRect(borderRadius: radius, child: child)
+        : child;
+
     child = AppCard(
       onTap: onTap,
       onLongPress: onLongPress,
       width: width,
       height: height,
       border: border,
-      borderRadius: borderRadius ?? BorderRadius.zero,
+      borderRadius: radius,
       margin: margin,
-      child: ClipRRect(
-        borderRadius: borderRadius ?? BorderRadius.zero,
-        child: child,
-      ),
+      child: clipped,
     );
 
     if (heroTag != null) {

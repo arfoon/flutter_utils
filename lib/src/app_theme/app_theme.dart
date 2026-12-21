@@ -2,8 +2,15 @@ import 'package:flutter_utils/flutter_utils.dart';
 
 class AppTheme extends StatelessWidget {
   static AppThemeData of(BuildContext context) {
-    return RepositoryProvider.of<AppThemeData>(context)
-        .copyWith(isDarkMode: ThemeCubit.isDarkMode(context));
+    final base = RepositoryProvider.of<AppThemeData>(context);
+    return base.resolvedFor(isDarkMode: ThemeCubit.isDarkMode(context));
+  }
+
+  static AppColors colorsOf(BuildContext context) {
+    final base = RepositoryProvider.of<AppThemeData>(context);
+    return ThemeCubit.isDarkMode(context)
+        ? (base.darkColors ?? base.lightColors)
+        : base.lightColors;
   }
 
   const AppTheme({

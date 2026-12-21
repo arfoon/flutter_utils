@@ -7,8 +7,8 @@ extension AppContextExt on BuildContext {
 
   double heightDot(double percentage) => height / 100 * percentage;
   double widthDot(double percentage) => width / 100 * percentage;
-  double get height => MediaQuery.of(this).size.height;
-  double get width => MediaQuery.of(this).size.width;
+  double get height => MediaQuery.sizeOf(this).height;
+  double get width => MediaQuery.sizeOf(this).width;
 
   //! For Web
   bool get isSmall => height < 600;
@@ -27,7 +27,7 @@ extension AppContextExt on BuildContext {
   }
 
   double keyboardHeight({double? whenHidedHeight}) {
-    final height = MediaQuery.of(this).viewInsets.bottom;
+    final height = MediaQuery.viewInsetsOf(this).bottom;
     if (height == 0 && whenHidedHeight != null) {
       return whenHidedHeight;
     }

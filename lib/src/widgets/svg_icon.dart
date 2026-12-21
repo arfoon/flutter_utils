@@ -30,11 +30,17 @@ class SvgIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final w = width ?? size;
+    final h = height ?? size;
+    final resolvedColor =
+        useDefaultColor ? null : (color ?? IconTheme.of(context).color);
     Widget icon = SvgPicture.asset(
       svg.path.assetPath(context),
-      width: width ?? size,
-      height: height ?? size,
-      color: useDefaultColor ? null : (color ?? IconTheme.of(context).color),
+      width: w,
+      height: h,
+      colorFilter: resolvedColor == null
+          ? null
+          : ColorFilter.mode(resolvedColor, BlendMode.srcIn),
     );
 
     if (rotate != null) {
@@ -48,10 +54,16 @@ class SvgIcon extends StatelessWidget {
       );
     }
 
+    if (padding == null && margin == null) {
+      return ExcludeFocus(
+        child: SizedBox(width: w, height: h, child: icon),
+      );
+    }
+
     return ExcludeFocus(
       child: Container(
-        width: width ?? size,
-        height: height ?? size,
+        width: w,
+        height: h,
         padding: padding,
         margin: margin,
         child: Center(child: icon),

@@ -16,11 +16,41 @@ class TextSizes {
 
   static void init(TextSizes? textSizes) {
     if (textSizes == null) return;
+    if (instance.fontFamily == textSizes.fontFamily &&
+        instance.localFontFamily == textSizes.localFontFamily &&
+        _sameFallback(
+          instance.fontFamilyFallback,
+          textSizes.fontFamilyFallback,
+        ) &&
+        textSizes.body.fontFamily == textSizes.fontFamily &&
+        _sameFallback(
+          textSizes.body.fontFamilyFallback,
+          textSizes.fontFamilyFallback,
+        )) {
+      return;
+    }
+    if (textSizes.body.fontFamily == textSizes.fontFamily &&
+        _sameFallback(
+          textSizes.body.fontFamilyFallback,
+          textSizes.fontFamilyFallback,
+        )) {
+      instance = textSizes;
+      return;
+    }
     instance = textSizes.withFonts(
       fontFamily: textSizes.fontFamily,
       localFontFamily: textSizes.localFontFamily,
       fontFamilyFallback: textSizes.fontFamilyFallback,
     );
+  }
+
+  static bool _sameFallback(List<String>? a, List<String>? b) {
+    if (identical(a, b)) return true;
+    if (a == null || b == null || a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   final String? fontFamily;

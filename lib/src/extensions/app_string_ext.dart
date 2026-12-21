@@ -1,20 +1,18 @@
 import 'package:flutter_utils/flutter_utils.dart';
 
+final _emailRegex = RegExp(
+  r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$',
+);
+final _phoneRegex = RegExp(r'(^(?:[+0]9)?[0-9]{10,14}$)');
+
 extension AppStringExt on String {
   String or(String s, bool when) {
     return when ? s : this;
   }
 
-  bool get isValidEmail {
-    return RegExp(
-            r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$')
-        .hasMatch(this);
-  }
+  bool get isValidEmail => _emailRegex.hasMatch(this);
 
-  bool get isValidPhone {
-    String pattern = r'(^(?:[+0]9)?[0-9]{10,14}$)';
-    return RegExp(pattern).hasMatch(this);
-  }
+  bool get isValidPhone => _phoneRegex.hasMatch(this);
 
   bool get isNotValidPhone => !isValidPhone;
 
