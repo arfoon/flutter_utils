@@ -159,6 +159,7 @@ class AppCard extends StatelessWidget {
 
     if (onTap != null || onLongPress != null || onDoubleTap != null) {
       card = GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: onTap == null ? null : () => onTap!(),
         onLongPress: onLongPress,
         onDoubleTap: onDoubleTap,
